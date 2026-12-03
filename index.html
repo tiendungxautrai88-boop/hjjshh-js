@@ -1,0 +1,98 @@
+export type QuestionType = "multiple_choice" | "true_false" | "short_answer";
+
+export type TrueFalseScoringMode = "gdpt2018" | "linear";
+
+export interface TrueFalseSubItem {
+  id: string;
+  label: string; // "a", "b", "c", "d" (hoặc "" nếu là câu Đúng/Sai 1 ý)
+  text: string;
+  isCorrect: boolean;
+}
+
+export interface NormalizedQuestion {
+  id: string; // Duy nhất, chống trùng lặp
+  type: QuestionType;
+  question: string;
+  explanation?: string;
+
+  // 1. Trắc nghiệm 1 lựa chọn (multiple_choice)
+  options?: string[];
+  correctIndex?: number;
+  correctAnswer?: string;
+
+  // 2. Chọn Đúng / Sai (true_false - hỗ trợ cả 1 ý lẫn nhiều ý a, b, c, d)
+  subItems?: TrueFalseSubItem[];
+
+  // 3. Trả lời ngắn (short_answer)
+  acceptedAnswers?: string[]; // Ví dụ: ["15", "15V", "15 V"]
+  caseSensitive?: boolean; // Mặc định false
+  trimWhitespace?: boolean; // Mặc định true
+}
+
+export interface ParsedExamResult {
+  questions: NormalizedQuestion[];
+  counts: {
+    total: number;
+    multipleChoice: number;
+    trueFalse: number;
+    shortAnswer: number;
+  };
+  warnings: string[];
+}
+
+export type ExamAnswerValue = number | Record<string, boolean> | string;
+
+export interface ExamDocument {
+  id: string;
+  examId: string;
+  title: string;
+  subject?: string;
+  hostUid: string;
+  configuredDurationMinutes: number; // 1..120
+  shuffleOptions?: boolean;
+  shuffleQuestionOrder?: boolean;
+  questions: NormalizedQuestion[];
+  isActive: boolean;
+  createdAt: number;
+  endsAt?: number;
+}
+
+export interface QuestionGradeDetail {
+  questionId: string;
+  type: QuestionType;
+  userAnswer: ExamAnswerValue | undefined;
+  isCorrect: boolean;
+  credit: number; // 0..1
+  matchedSubItems?: number;
+  totalSubItems?: number;
+}
+
+export interface ExamGradeReport {
+  scoreOutOf10: number;
+  correctCount: number;
+  fullCorrectCount: number;
+  totalQuestions: number;
+  accuracyPercent: number;
+  details: QuestionGradeDetail[];
+}
+
+export interface ExamSubmissionPayload {
+  examId: string;
+  studentId: string;
+  studentName: string;
+  studentEmail?: string;
+  startedAt: number;
+  submittedAt: number;
+  durationSeconds: number;
+  durationFormatted: string;
+  configuredDurationMinutes: number;
+  scoreOutOf10: number;
+  correctCount: number;
+  totalQuestions: number;
+  accuracyPercent: number;
+  autoSubmitted: boolean;
+  answers: Record<string, ExamAnswerValue>;
+  attemptCount: number;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
